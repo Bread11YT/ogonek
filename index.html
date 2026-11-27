@@ -1,89 +1,83 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Огонёк</title>
-    <style>
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: radial-gradient(ellipse at center, #1a0a0a 0%, #000 70%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .fire {
-            position: relative;
-            width: 200px;
-            height: 200px;
-            filter: blur(1px);
-        }
-
-        .fire span {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            font-weight: bold;
-            font-size: 2rem;
-            animation: flicker 0.5s infinite alternate;
-        }
-
-        .fire span:nth-child(1) {
-            bottom: 0;
-            color: #ff4500;
-            animation-delay: 0s;
-        }
-
-        .fire span:nth-child(2) {
-            bottom: 15%;
-            color: #ff8c00;
-            animation-delay: 0.1s;
-        }
-
-        .fire span:nth-child(3) {
-            bottom: 30%;
-            color: #ffa500;
-            animation-delay: 0.2s;
-        }
-
-        .fire span:nth-child(4) {
-            bottom: 45%;
-            color: #ffc000;
-            animation-delay: 0.3s;
-        }
-
-        .fire span:nth-child(5) {
-            bottom: 60%;
-            color: #ffcc00;
-            animation-delay: 0.4s;
-        }
-
-        @keyframes flicker {
-            0% {
-                opacity: 0.6;
-                transform: translateX(-50%) scale(1);
-            }
-            50% {
-                opacity: 1;
-                transform: translateX(-50%) scale(1.1);
-            }
-            100% {
-                opacity: 0.4;
-                transform: translateX(-50%) scale(0.9);
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Огонёк</title>
+<style>
+:root{--bg:#0a0706;--fg:#7a5a40;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0706;--fg:#7a5a40}}
+:root[data-theme="dark"]{--bg:#0a0706;--fg:#7a5a40}
+html,body{height:100%;margin:0}
+body{background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+pre{margin:0;font:700 min(3.2vw,16px)/1 "Courier New",ui-monospace,Menlo,monospace;letter-spacing:.02em;text-align:left;white-space:pre}
+</style>
 </head>
 <body>
-    <div class="fire">
-        <span>🔥</span>
-        <span>🔥</span>
-        <span>🔥</span>
-        <span>🔥</span>
-        <span>🔥</span>
-    </div>
+<pre id="f" aria-label="Анимация огонька из символов"></pre>
+<script>
+(function(){
+var W=44,H=26,N=W*H,heat=new Float32Array(N),el=document.getElementById('f');
+var chars=" .,:;-~=+*xoO%#@";
+var pal=["#1a0f0a","#3b1608","#6b2208","#a33a0a","#d9600f","#f08a1c","#ffb338","#ffe27a","#fff6cf"];
+var t=0;
+function step(){
+  t+=1;
+  // источник жара у основания, колеблется
+  for(var x=0;x<W;x++){
+    var d=Math.abs(x-W/2)/(W/2);
+    var base=Math.max(0,1-d*d*1.6);
+    var flick=0.75+0.25*Math.sin(t*0.3+x*0.7)*Math.random();
+    heat[(H-1)*W+x]=base*flick*(0.8+Math.random()*0.4);
+    heat[(H-2)*W+x]=base*flick*0.95;
+  }
+  var wind=Math.sin(t*0.045)*1.2;
+  for(var y=0;y<H-2;y++){
+    for(var x=0;x<W;x++){
+      var sx=x+Math.round(wind*(1-y/H)+(Math.random()*2-1)*0.9);
+      if(sx<0)sx=0;if(sx>=W)sx=W-1;
+      var a=heat[(y+1)*W+sx];
+      var b=heat[(y+1)*W+Math.max(0,sx-1)];
+      var c=heat[(y+1)*W+Math.min(W-1,sx+1)];
+      var e=y+2<H?heat[(y+2)*W+sx]:a;
+      var v=(a*2+b+c+e)/5;
+      // сужение к вершине и остывание
+      var narrow=1-Math.abs(x-W/2)/(W/2)*(0.25+0.9*(1-y/H));
+      v=v*(0.9-0.012*(H-y)*0.35)*Math.max(0.2,Math.min(1.2,narrow+0.25));
+      heat[y*W+x]=v-0.012;
+    }
+  }
+}
+function render(){
+  step();
+  var out="",prev=-1;
+  for(var y=0;y<H;y++){
+    for(var x=0;x<W;x++){
+      var v=Math.max(0,Math.min(0.999,heat[y*W+x]));
+      var ci=Math.floor(v*chars.length);
+      var col=Math.floor(v*pal.length);
+      var ch=chars.charAt(ci);
+      if(ch===" "){out+=" ";continue;}
+      out+='<span style="color:'+pal[col]+'">'+(ch==="<"?"&lt;":ch)+'</span>';
+    }
+    out+="\n";
+  }
+  // полено
+  var logs=[
+    "          ___________________          ",
+    "     ____/###################\\____     ",
+    "    (____\\###################/____)    "
+  ];
+  var pad=Math.floor((W-logs[0].length)/2);
+  for(var i=0;i<logs.length;i++){
+    out+=" ".repeat(Math.max(0,pad))+'<span style="color:var(--fg)">'+logs[i].replace(/\\/g,"\\")+"</span>\n";
+  }
+  el.innerHTML=out;
+}
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+render();
+setInterval(render,reduce?160:55);
+})();
+</script>
 </body>
 </html>

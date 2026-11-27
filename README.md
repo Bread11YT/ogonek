@@ -1,0 +1,1 @@
+![Огонёк](assets/flame.svg)

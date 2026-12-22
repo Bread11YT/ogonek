@@ -1,4 +1,5 @@
 ![Красный огонёк](assets/flame-red.svg)
+![Коралловый огонёк](assets/flame-coral.svg)
 ![Оранжевый огонёк](assets/flame.svg)
 ![Золотой огонёк](assets/flame-gold.svg)
 ![Жёлтый огонёк](assets/flame-yellow.svg)
@@ -11,5 +12,4 @@
 ![Фиолетовый огонёк](assets/flame-purple.svg)
 ![Пурпурный огонёк](assets/flame-magenta.svg)
 ![Розовый огонёк](assets/flame-pink.svg)
-![Серебристый огонёк](assets/flame-white.svg)
 ![Серебристый огонёк](assets/flame-white.svg)

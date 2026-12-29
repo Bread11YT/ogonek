@@ -16,3 +16,4 @@
 
 
 ![Оранжевый огонёк](assets/flame.svg)
+![Оранжевый огонёк](assets/flame.svg)

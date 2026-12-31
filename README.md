@@ -11,9 +11,3 @@
 ![Индиго огонёк](assets/flame-indigo.svg)
 ![Фиолетовый огонёк](assets/flame-purple.svg)
 ![Пурпурный огонёк](assets/flame-magenta.svg)
-![Розовый огонёк](assets/flame-pink.svg)
-![Серебристый огонёк](assets/flame-white.svg)
-
-
-![Оранжевый огонёк](assets/flame.svg)
-![Оранжевый огонёк](assets/flame.svg)
